@@ -411,6 +411,83 @@
       .page.active,.wizard-pane:not(.hidden) { animation:none; }
       .wizard-step { transition:none; }
     }
+    #quote-menu-backdrop { position:fixed;inset:0;z-index:18;display:none;width:100%;height:100%;padding:0;border:0;background:rgba(20,30,24,.48); }
+    body.nav-open { overflow:hidden; }
+    body.nav-open #quote-menu-backdrop { display:block; }
+    @media(min-width:981px) and (max-width:1180px) {
+      .app { grid-template-columns:220px minmax(0,1fr); }
+      .sidebar { padding-right:12px;padding-left:12px; }
+      .content { padding-right:20px;padding-left:20px; }
+      .grid-4 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @media(max-width:980px) {
+      .sidebar { top:0;left:-110%;width:min(280px,calc(100vw - 48px));height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain; }
+      .sidebar.open { left:0; }
+      .content { width:100%; }
+      .grid-3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .page-heading { flex-wrap:wrap; }
+      .table-wrap { max-width:100%; }
+    }
+    @media(max-width:680px) {
+      .topbar { height:auto;min-height:60px;gap:8px;padding:8px 12px; }
+      .topbar > div:first-child { flex:1;min-width:0; }
+      .topbar-title { min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px; }
+      .topbar-actions { flex:none; }
+      .topbar-actions .btn:not(.btn-primary) { display:none; }
+      .topbar-actions .btn-primary { padding:8px 10px;font-size:12px;white-space:nowrap; }
+      .topbar-actions .btn-primary span { display:inline; }
+      .content { padding:16px 12px 30px; }
+      .page-heading { gap:10px;margin-bottom:16px; }
+      .page-heading > .btn { align-self:flex-start; }
+      .panel-head { padding:13px 14px; }
+      .panel-body { padding:14px; }
+      .grid-2,.grid-3,.grid-4 { grid-template-columns:minmax(0,1fr); }
+      .grid { gap:12px; }
+      .btn,.mobile-menu,.nav button { min-height:44px; }
+      .icon-btn { width:40px;height:40px; }
+      .field input,.field select,.field textarea { min-height:44px;font-size:16px; }
+      .field textarea { min-height:96px; }
+      .wizard-steps { grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;overflow:visible;padding:8px; }
+      .wizard-step { min-width:0;min-height:50px;padding:7px 5px;text-align:center;white-space:normal;font-size:11px;line-height:1.25; }
+      .wizard-body { padding:16px 12px; }
+      .wizard-body.review-mode { padding:12px 10px; }
+      .form-grid { gap:14px; }
+      .wizard-actions { gap:10px;margin-top:20px; }
+      .wizard-actions .btn { min-width:0;flex:1; }
+      .review-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .review-editor-actions { align-items:stretch;flex-direction:column; }
+      .review-editor-actions .btn { align-self:flex-end; }
+      .review-confirm { padding:9px; }
+      .day-head { align-items:flex-start;flex-wrap:wrap;gap:8px; }
+      .day-head-main { width:100%; }
+      .day-summary { max-width:calc(100vw - 100px);white-space:normal; }
+      .day-actions { width:100%;justify-content:flex-end; }
+      .icon-btn { width:40px;height:40px; }
+      .day-body { padding:12px; }
+      .calculation-row { align-items:flex-start;flex-wrap:wrap; }
+      .table-wrap table { min-width:640px; }
+      th,td { padding:9px 10px; }
+      .proposal-cover { min-height:230px;padding:26px 18px; }
+      .proposal-cover h1 { font-size:28px;overflow-wrap:anywhere; }
+      .proposal-section { padding:18px 16px; }
+      .proposal-day { grid-template-columns:52px minmax(0,1fr);gap:10px; }
+      .proposal-price { font-size:24px; }
+      .quote-summary { grid-template-columns:repeat(2,minmax(0,1fr));gap:8px; }
+      .modal-backdrop { align-items:flex-end;padding:10px; }
+      .modal { width:100%;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);border-radius:14px 14px 8px 8px; }
+      .modal-head,.modal-body { padding:14px; }
+      .toast { right:10px;bottom:calc(10px + env(safe-area-inset-bottom));left:10px;max-width:calc(100vw - 20px);text-align:center; }
+      .mobile-menu { min-height:44px;padding:7px 9px;white-space:nowrap; }
+    }
+    @media(max-width:400px) {
+      .topbar { padding-right:9px;padding-left:9px; }
+      .topbar-title { font-size:15px; }
+      .topbar-actions .btn-primary { padding:7px 8px;font-size:11px; }
+      .content { padding-right:10px;padding-left:10px; }
+      .wizard-step { font-size:10px; }
+      .review-summary { grid-template-columns:minmax(0,1fr); }
+      .quote-summary { grid-template-columns:minmax(0,1fr); }
+    }
   </style>
 </head>
 <body>
@@ -436,7 +513,7 @@
     <main class="main">
       <header class="topbar no-print">
         <div style="display:flex;align-items:center;gap:10px">
-          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">Menu</button>
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">Menu</button>
           <div class="topbar-title" id="topbar-title">Overview</div>
         </div>
         <div class="topbar-actions">
@@ -690,12 +767,20 @@
       const names={overview:"Overview",create:"Create Quote",quotes:"Quotes", "quote-detail":"Quote Details",itinerary:"Itinerary",costing:"Costing and Pricing",accommodation:"Accommodation",rates:"Rate Cards",proposal:"Client Proposal",settings:"Settings"};
       document.body.classList.toggle("quote-detail-fullscreen",page==="quote-detail");
       if(page!=="quote-detail")setQuoteDetailMenuOpen(false);
-      $("topbar-title").textContent=names[page];$("sidebar").classList.remove("open");
+      $("topbar-title").textContent=names[page];setMobileNavigationOpen(false);
       $("topbar-create-quote").style.display=page==="create"?"none":"inline-flex";
       if(page==="proposal")renderProposal();
       if(page==="accommodation")renderProperties();
       if(page==="rates")renderRates();
       window.scrollTo({top:0,behavior:"smooth"});
+    }
+    function setMobileNavigationOpen(open){
+      const wasOpen=document.body.classList.contains("nav-open");
+      document.body.classList.toggle("nav-open",open);
+      $("sidebar").classList.toggle("open",open);
+      $("mobile-menu").setAttribute("aria-expanded",String(open));
+      if(open){const firstLink=$("nav").querySelector("button");if(firstLink)firstLink.focus();}
+      else if(wasOpen)$("mobile-menu").focus();
     }
     function setQuoteDetailMenuOpen(open){
       document.body.classList.toggle("quote-menu-open",open);
@@ -707,10 +792,11 @@
     quoteMenuBackdrop.id="quote-menu-backdrop";
     quoteMenuBackdrop.type="button";
     quoteMenuBackdrop.setAttribute("aria-label","Close navigation menu");
-    quoteMenuBackdrop.addEventListener("click",()=>setQuoteDetailMenuOpen(false));
+    quoteMenuBackdrop.addEventListener("click",()=>{if(document.body.classList.contains("nav-open"))setMobileNavigationOpen(false);else setQuoteDetailMenuOpen(false);});
     document.body.appendChild(quoteMenuBackdrop);
     document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.page==="create")startNewQuote();else navigate(b.dataset.page);}));
-    $("mobile-menu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+    $("mobile-menu").addEventListener("click",()=>setMobileNavigationOpen(!document.body.classList.contains("nav-open")));
+    document.addEventListener("keydown",event=>{if(event.key!=="Escape")return;if(document.body.classList.contains("nav-open"))setMobileNavigationOpen(false);else if(document.body.classList.contains("quote-menu-open"))setQuoteDetailMenuOpen(false);});
 
     function bindMeta(){
       const map={
